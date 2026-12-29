@@ -26,7 +26,7 @@ use crate::protocol::responses;
 use crate::protocol::shared::{EmptyObject, RequestId};
 use crate::transport::TransportHandle;
 use crate::transport::stdio::{spawn_owned_stdio_transport, spawn_stdio_transport};
-use crate::transport::ws::connect_ws_transport;
+use crate::transport::ws::{connect_ws_transport, connect_ws_transport_with_limits};
 use crate::transport::ws_daemon::{ensure_local_ws_app_server, start_ws_server};
 
 pub use crate::transport::ws_daemon::{WsServerHandle, WsStartMode};
@@ -405,6 +405,22 @@ impl CodexClient {
 
     pub async fn connect_ws(config: WsConfig) -> Result<Self, ClientError> {
         let handle = connect_ws_transport(&config.url, config.auth_token.as_deref()).await?;
+        Ok(Self::from_transport(handle, config.options.default_timeout))
+    }
+
+    /// Connects over WebSocket with explicit bounded message and frame size caps.
+    pub async fn connect_ws_with_limits(
+        config: WsConfig,
+        max_message_size: usize,
+        max_frame_size: usize,
+    ) -> Result<Self, ClientError> {
+        let handle = connect_ws_transport_with_limits(
+            &config.url,
+            config.auth_token.as_deref(),
+            max_message_size,
+            max_frame_size,
+        )
+        .await?;
         Ok(Self::from_transport(handle, config.options.default_timeout))
     }
 
