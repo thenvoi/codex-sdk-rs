@@ -67,7 +67,17 @@ and could not complete its other calls.
 Responses can now leave in a different order than their requests arrived. Each
 response carries its request id.
 
-## 7. Weekly upstream replay
+## 7. Bounded 128 MiB WebSocket frame and message limits
+
+`connect_ws_transport` configures `tungstenite::protocol::WebSocketConfig` with
+explicit `max_message_size` and `max_frame_size` caps of 128 MiB
+(`DEFAULT_MAX_WS_MESSAGE_BYTES` / `DEFAULT_MAX_WS_FRAME_BYTES`) instead of
+tungstenite's 16 MiB default frame cap, so large Codex `thread/resume` responses
+sent in a single text frame succeed while remaining strictly bounded against
+unbounded allocation. `CodexClient::connect_ws_with_limits` exposes custom
+positive caps without altering `WsConfig`'s struct-literal contract.
+
+## 8. Weekly upstream replay
 
 `.github/workflows/jam-rebase-owned-stdio.yml` runs every Monday and on demand.
 It derives every fork-only commit from the default maintenance branch, replays
